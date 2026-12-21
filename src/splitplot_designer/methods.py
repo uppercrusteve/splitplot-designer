@@ -18,9 +18,7 @@ def build_methods_text(config: DesignConfig) -> str:
     layout = config.layout
     sampling = config.sampling
     if sampling.points_per_plot == 1:
-        sampling_text = (
-            "每小区设 1 个采样点，采样点覆盖小区中部连续植株。"
-        )
+        sampling_text = "每小区设 1 个采样点，采样点覆盖小区中部连续植株。"
     elif sampling.treated_as == "plot_mean":
         sampling_text = (
             f"每小区设 {sampling.points_per_plot} 个采样点，分析前先按小区求算术均值，"

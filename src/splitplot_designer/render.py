@@ -76,8 +76,7 @@ def _draw_header(
     header.text(
         0.0,
         0.30,
-        f"合成演示数据 · seed = {seed} · 行数 {total_rows} · "
-        f"统计单元 = 小区（非单株/采样点）",
+        f"合成演示数据 · seed = {seed} · 行数 {total_rows} · 统计单元 = 小区（非单株/采样点）",
         fontsize=7.6,
         color=MUTED,
         ha="left",
@@ -85,13 +84,17 @@ def _draw_header(
     )
 
     handles = [
-        Patch(facecolor=to_rgba(colors[level.code], 0.55),
-              edgecolor=colors[level.code], label=f"{level.code}  {level.label}")
+        Patch(
+            facecolor=to_rgba(colors[level.code], 0.55),
+            edgecolor=colors[level.code],
+            label=f"{level.code}  {level.label}",
+        )
         for level in levels
     ]
     handles.append(Patch(facecolor=BUFFER_COLOR, edgecolor="#B9B2A7", label="缓冲行 / buffer"))
-    handles.append(Patch(facecolor="none", edgecolor=FIELD_BORDER, linewidth=2.0,
-                         label="主区边界 / main plot"))
+    handles.append(
+        Patch(facecolor="none", edgecolor=FIELD_BORDER, linewidth=2.0, label="主区边界 / main plot")
+    )
     header.legend(
         handles=handles,
         loc="lower left",
@@ -132,8 +135,9 @@ def _draw_field(
 
     ax.set_facecolor("white")
     ax.add_patch(
-        Rectangle((0, 0), field_length, field_width, facecolor="#F4F6F5",
-                  edgecolor="none", zorder=0)
+        Rectangle(
+            (0, 0), field_length, field_width, facecolor="#F4F6F5", edgecolor="none", zorder=0
+        )
     )
 
     main_groups: dict[str, list[PlotAssignment]] = defaultdict(list)
@@ -177,8 +181,7 @@ def _draw_field(
         ax.text(
             x0 + width / 2,
             y0 + height * 0.28,
-            next(level.label for level in config.sub_levels
-                 if level.code == assignment.sub_code),
+            next(level.label for level in config.sub_levels if level.code == assignment.sub_code),
             ha="center",
             va="center",
             fontsize=6.2,
@@ -201,13 +204,22 @@ def _draw_field(
         ys = [(total_rows - item.row_end) * layout.row_spacing_m for item in group]
         x0 = min(xs)
         y0 = min(ys)
-        width = (max(item.vine_end for item in group) - min(item.vine_start for item in group)
-                 + 1) * layout.vine_spacing_m
-        height = (max(item.row_end for item in group) - min(item.row_start for item in group)
-                  + 1) * layout.row_spacing_m
+        width = (
+            max(item.vine_end for item in group) - min(item.vine_start for item in group) + 1
+        ) * layout.vine_spacing_m
+        height = (
+            max(item.row_end for item in group) - min(item.row_start for item in group) + 1
+        ) * layout.row_spacing_m
         ax.add_patch(
-            Rectangle((x0, y0), width, height, facecolor="none",
-                      edgecolor=FIELD_BORDER, linewidth=2.1, zorder=5)
+            Rectangle(
+                (x0, y0),
+                width,
+                height,
+                facecolor="none",
+                edgecolor=FIELD_BORDER,
+                linewidth=2.1,
+                zorder=5,
+            )
         )
         code = group[0].main_code
         position = key.split("-")[1]
@@ -222,8 +234,13 @@ def _draw_field(
             fontweight="bold",
             color=INK,
             zorder=6,
-            bbox={"facecolor": "white", "edgecolor": "#C9D2D8", "linewidth": 0.35,
-                  "boxstyle": "round,pad=0.14", "alpha": 0.88},
+            bbox={
+                "facecolor": "white",
+                "edgecolor": "#C9D2D8",
+                "linewidth": 0.35,
+                "boxstyle": "round,pad=0.14",
+                "alpha": 0.88,
+            },
         )
 
     strips: list[tuple[int, int]] = sorted(
@@ -239,8 +256,15 @@ def _draw_field(
         y0 = (total_rows - gap_top) * layout.row_spacing_m
         height = (gap_top - gap_bottom + 1) * layout.row_spacing_m
         ax.add_patch(
-            Rectangle((0, y0), field_length, height, facecolor=BUFFER_COLOR,
-                      edgecolor="none", zorder=1, alpha=0.95)
+            Rectangle(
+                (0, y0),
+                field_length,
+                height,
+                facecolor=BUFFER_COLOR,
+                edgecolor="none",
+                zorder=1,
+                alpha=0.95,
+            )
         )
     for block, (bottom, top) in sorted(block_rows.items()):
         y_center = (total_rows - (top + bottom) / 2) * layout.row_spacing_m
@@ -256,8 +280,15 @@ def _draw_field(
         )
 
     ax.add_patch(
-        Rectangle((0, 0), field_length, field_width, facecolor="none",
-                  edgecolor=FIELD_BORDER, linewidth=2.4, zorder=5)
+        Rectangle(
+            (0, 0),
+            field_length,
+            field_width,
+            facecolor="none",
+            edgecolor=FIELD_BORDER,
+            linewidth=2.4,
+            zorder=5,
+        )
     )
 
     ax.set_xlim(-18, field_length + 3)
@@ -274,12 +305,12 @@ def _draw_field(
         spine.set_linewidth(0.7)
 
     scale = 20.0
-    ax.plot([0, scale], [-2.2, -2.2], color=INK, linewidth=2.2, solid_capstyle="butt",
-            clip_on=False)
+    ax.plot(
+        [0, scale], [-2.2, -2.2], color=INK, linewidth=2.2, solid_capstyle="butt", clip_on=False
+    )
     ax.plot([0, 0], [-3.0, -1.4], color=INK, linewidth=1.0, clip_on=False)
     ax.plot([scale, scale], [-3.0, -1.4], color=INK, linewidth=1.0, clip_on=False)
-    ax.text(scale / 2, -4.4, f"{scale:g} m", ha="center", va="center",
-            fontsize=7.2, color=INK)
+    ax.text(scale / 2, -4.4, f"{scale:g} m", ha="center", va="center", fontsize=7.2, color=INK)
 
 
 def render_field_map(
@@ -299,17 +330,17 @@ def render_field_map(
     layout = config.layout
     colors = _color_map(levels)
     height = min(12.0, max(5.4, total_rows * 0.1 + 3.6))
-    field_length = (
-        layout.vines_per_row * config.plots_per_block * layout.vine_spacing_m
-    )
+    field_length = layout.vines_per_row * config.plots_per_block * layout.vine_spacing_m
 
-    with plt.rc_context({
-        "font.family": "sans-serif",
-        "font.sans-serif": _font_family(),
-        "axes.unicode_minus": False,
-        "text.color": INK,
-        "svg.fonttype": "none",
-    }):
+    with plt.rc_context(
+        {
+            "font.family": "sans-serif",
+            "font.sans-serif": _font_family(),
+            "axes.unicode_minus": False,
+            "text.color": INK,
+            "svg.fonttype": "none",
+        }
+    ):
         fig = plt.figure(figsize=(14.0, height), facecolor="white")
         header = fig.add_axes([0.12, 0.77, 0.78, 0.19])
         # Leave room under the map for the x-axis label and the footer line;
@@ -333,8 +364,14 @@ def render_field_map(
         written: list[Path] = []
         for fmt in formats:
             target = output_dir / f"field-map.{fmt}"
-            fig.savefig(target, dpi=widths.get(fmt, 150), facecolor="white",
-                        bbox_inches="tight", pad_inches=0.18, format=fmt)
+            fig.savefig(
+                target,
+                dpi=widths.get(fmt, 150),
+                facecolor="white",
+                bbox_inches="tight",
+                pad_inches=0.18,
+                format=fmt,
+            )
             written.append(target)
         plt.close(fig)
     return written

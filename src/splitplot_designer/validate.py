@@ -194,15 +194,14 @@ def _check_levels(
         if not isinstance(label, str) or not label.strip():
             collector.error(label_path, "显示名称不能为空 (label must be non-empty)")
         elif len(label) > 40:
-            collector.warning(label_path, "显示名称超过 40 字符，图上可能拥挤 "
-                              "(label longer than 40 characters)")
+            collector.warning(
+                label_path, "显示名称超过 40 字符，图上可能拥挤 (label longer than 40 characters)"
+            )
         pairs.append((code, collector.line(code_path)))
     return pairs
 
 
-def _check_layout(
-    collector: _Collector, layout: dict[str, Any], layout_path: str
-) -> None:
+def _check_layout(collector: _Collector, layout: dict[str, Any], layout_path: str) -> None:
     for key in EXPECTED_LAYOUT_KEYS:
         if key not in layout:
             collector.error(f"{layout_path}.{key}", f"缺少 `{key}` (missing `{key}`)")
@@ -338,9 +337,7 @@ def validate_data(data: Any, lines: dict[str, int], path: Path) -> ValidationRep
     elif isinstance(seed, bool) or not isinstance(seed, int):
         collector.error("experiment.seed", "`seed` 必须是整数 (must be an integer)")
     elif not 0 <= seed <= MAX_SEED:
-        collector.error(
-            "experiment.seed", f"`seed` 必须在 0..{MAX_SEED} 之间 (seed out of range)"
-        )
+        collector.error("experiment.seed", f"`seed` 必须在 0..{MAX_SEED} 之间 (seed out of range)")
 
     main = experiment.get("main_plot")
     sub = experiment.get("sub_plot")
@@ -383,8 +380,7 @@ def validate_data(data: Any, lines: dict[str, int], path: Path) -> ValidationRep
     ):
         collector.error(
             "experiment.sub_plot.name",
-            "主区与副区因子名相同，模型公式会歧义 "
-            "(main and sub factor names must differ)",
+            "主区与副区因子名相同，模型公式会歧义 (main and sub factor names must differ)",
         )
 
     main_codes = {code for code, _ in main_pairs if code}

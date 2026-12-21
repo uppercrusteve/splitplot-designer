@@ -109,14 +109,10 @@ def _design(
     main_d = _dummies(main, main_levels)
     sub_d = _dummies(sub, sub_levels)
     interaction = np.column_stack(
-        [main_d[:, i] * sub_d[:, j]
-         for i in range(main_levels - 1)
-         for j in range(sub_levels - 1)]
+        [main_d[:, i] * sub_d[:, j] for i in range(main_levels - 1) for j in range(sub_levels - 1)]
     )
     block_main = np.column_stack(
-        [block_d[:, i] * main_d[:, j]
-         for i in range(blocks - 1)
-         for j in range(main_levels - 1)]
+        [block_d[:, i] * main_d[:, j] for i in range(blocks - 1) for j in range(main_levels - 1)]
     )
     matrix = np.column_stack(
         [np.ones((block.size, 1)), block_d, main_d, block_main, sub_d, interaction]
@@ -246,8 +242,16 @@ def _run(
     hits_inter = 0
     for _ in range(sims):
         main_hit, sub_hit, inter_hit = _one_simulation(
-            rng, blocks, main_levels, sub_levels, main_effects, sub_effects,
-            interaction, block_effects, icc, alpha,
+            rng,
+            blocks,
+            main_levels,
+            sub_levels,
+            main_effects,
+            sub_effects,
+            interaction,
+            block_effects,
+            icc,
+            alpha,
         )
         hits_main += int(main_hit)
         hits_sub += int(sub_hit)
@@ -297,8 +301,14 @@ def simulate_power(
     if recommend and power_main < POWER_TARGET and blocks < MAX_BLOCKS:
         for candidate in range(blocks + 1, min(MAX_BLOCKS, blocks + 6) + 1):
             candidate_power, _, _, _ = _run(
-                candidate, effect, icc, alpha, main_levels, sub_levels,
-                min(sims, 300), seed,
+                candidate,
+                effect,
+                icc,
+                alpha,
+                main_levels,
+                sub_levels,
+                min(sims, 300),
+                seed,
             )
             if candidate_power >= POWER_TARGET:
                 recommended = candidate
@@ -321,8 +331,9 @@ def simulate_power(
     )
 
 
-def normal_approximation(blocks: int, effect: float, icc: float, alpha: float = 0.05,
-                         main_levels: int = 2) -> float:
+def normal_approximation(
+    blocks: int, effect: float, icc: float, alpha: float = 0.05, main_levels: int = 2
+) -> float:
     """Analytic rough check for the main-effect power (never for reporting alone)."""
 
     n_main_units = blocks * main_levels
@@ -361,8 +372,7 @@ def format_report(result: PowerResult) -> str:
         lines.append("主效应功效已达 80% / main-effect power already reaches 80%.")
     elif result.recommended_blocks is not None:
         lines.append(
-            f"建议区组数 / suggested blocks: {result.recommended_blocks} "
-            f"(使主效应功效 >= 80%)"
+            f"建议区组数 / suggested blocks: {result.recommended_blocks} (使主效应功效 >= 80%)"
         )
     else:
         lines.append(
@@ -370,20 +380,22 @@ def format_report(result: PowerResult) -> str:
             " / Still below 80% at 12 blocks; increase effect, reduce ICC, or add main levels."
         )
 
-    lines.extend([
-        "",
-        "模型 / model",
-        "  y = grand + block + main + sub + main*sub + e_main + e_sub",
-        "  主效应检验 / main test            : MS_main / MS_block:main",
-        "  副效应检验 / sub test             : MS_sub / MS_residual",
-        "  交互检验 / interaction test       : MS_main:sub / MS_residual",
-        "",
-        "假设 / assumptions",
-        "  - 完整区组、平衡设计，无缺失小区；区组为随机效应，处理为固定效应。",
-        "  - 误差正态独立；ICC 固定且已知；方差齐性。",
-        "  - 效应量按总误差 SD = 1 标准化，与田间变异尺度无关。",
-        "  - 功效是模拟频率，不是对某次试验的事后保证（Casler 2015; Gomez & Gomez 1984）。",
-        "  - 主区水平默认 2、副区水平默认 3；其他结构请用 --main-levels / --sub-levels。",
-        "  - 合成演示，不读取任何观测数据。",
-    ])
+    lines.extend(
+        [
+            "",
+            "模型 / model",
+            "  y = grand + block + main + sub + main*sub + e_main + e_sub",
+            "  主效应检验 / main test            : MS_main / MS_block:main",
+            "  副效应检验 / sub test             : MS_sub / MS_residual",
+            "  交互检验 / interaction test       : MS_main:sub / MS_residual",
+            "",
+            "假设 / assumptions",
+            "  - 完整区组、平衡设计，无缺失小区；区组为随机效应，处理为固定效应。",
+            "  - 误差正态独立；ICC 固定且已知；方差齐性。",
+            "  - 效应量按总误差 SD = 1 标准化，与田间变异尺度无关。",
+            "  - 功效是模拟频率，不是对某次试验的事后保证（Casler 2015; Gomez & Gomez 1984）。",
+            "  - 主区水平默认 2、副区水平默认 3；其他结构请用 --main-levels / --sub-levels。",
+            "  - 合成演示，不读取任何观测数据。",
+        ]
+    )
     return "\n".join(lines)

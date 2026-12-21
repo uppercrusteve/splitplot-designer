@@ -59,7 +59,9 @@ def test_seed_out_of_range_rejected(yaml_file) -> None:
 
 def test_duplicate_code_is_reported_with_first_line(yaml_file) -> None:
     path = yaml_file()
-    text = path.read_text(encoding="utf-8").replace("{code: NG, label: 自然生草}", "{code: CK, label: 重复}")
+    text = path.read_text(encoding="utf-8").replace(
+        "{code: NG, label: 自然生草}", "{code: CK, label: 重复}"
+    )
     path.write_text(text, encoding="utf-8")
     report = validate_file(path)
     assert not report.ok

@@ -145,9 +145,7 @@ def build_config(data: dict[str, Any], lines: dict[str, int], path=None) -> Desi
     sub = _require_mapping(experiment, "sub_plot", "experiment.sub_plot", lines, 1)
     layout_data = _require_mapping(experiment, "layout", "experiment.layout", lines, 1)
 
-    def levels_for(
-        section: dict[str, Any], section_path: str, fallback: int
-    ) -> tuple[Level, ...]:
+    def levels_for(section: dict[str, Any], section_path: str, fallback: int) -> tuple[Level, ...]:
         raw_levels = section.get("levels")
         if not isinstance(raw_levels, list):
             raise _fail(

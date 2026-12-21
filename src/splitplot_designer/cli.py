@@ -66,8 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=DESCRIPTION,
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
-            "示例 / example: splitplot design examples/vineyard_4blocks.yaml "
-            "-o out --seed 20251117"
+            "示例 / example: splitplot design examples/vineyard_4blocks.yaml -o out --seed 20251117"
         ),
     )
     parser.add_argument("--version", action="version", version=f"{PROGRAM} {__version__}")
@@ -76,8 +75,13 @@ def build_parser() -> argparse.ArgumentParser:
     init_parser = subparsers.add_parser(
         "init", help="生成带注释的示例配置 / write a commented starter config"
     )
-    init_parser.add_argument("-o", "--output", default="design.yaml", type=Path,
-                             help="输出文件，默认 design.yaml / output file")
+    init_parser.add_argument(
+        "-o",
+        "--output",
+        default="design.yaml",
+        type=Path,
+        help="输出文件，默认 design.yaml / output file",
+    )
     init_parser.add_argument("--force", action="store_true", help="覆盖已有文件 / overwrite")
 
     validate_parser = subparsers.add_parser(
@@ -89,52 +93,77 @@ def build_parser() -> argparse.ArgumentParser:
         "design", help="随机化并生成分配、JSON 与布局图 / randomize and render"
     )
     design_parser.add_argument("design", type=Path, help="YAML 配置文件 / config file")
-    design_parser.add_argument("-o", "--output", required=True, type=Path,
-                               help="输出目录 / output directory")
-    design_parser.add_argument("--seed", type=_seed, default=None,
-                               help="覆盖配置中的种子 / override the seed")
-    design_parser.add_argument("--force", action="store_true",
-                               help="允许写入非空目录 / allow a non-empty directory")
-    design_parser.add_argument("--formats", type=_formats, default=("png", "svg"),
-                               help="图形格式，默认 png,svg / map formats")
+    design_parser.add_argument(
+        "-o", "--output", required=True, type=Path, help="输出目录 / output directory"
+    )
+    design_parser.add_argument(
+        "--seed", type=_seed, default=None, help="覆盖配置中的种子 / override the seed"
+    )
+    design_parser.add_argument(
+        "--force", action="store_true", help="允许写入非空目录 / allow a non-empty directory"
+    )
+    design_parser.add_argument(
+        "--formats",
+        type=_formats,
+        default=("png", "svg"),
+        help="图形格式，默认 png,svg / map formats",
+    )
 
     power_parser = subparsers.add_parser(
         "power", help="蒙特卡洛功效与区组数建议 / power and block recommendation"
     )
-    power_parser.add_argument("--blocks", type=_positive_int, default=4,
-                              help="区组数，默认 4 / blocks")
-    power_parser.add_argument("--effect", type=float, default=0.30,
-                              help="Cohen's f（误差 SD=1），默认 0.30 / standardized effect")
-    power_parser.add_argument("--icc", type=float, default=0.45,
-                              help="主区误差方差占比，默认 0.45 / ICC")
-    power_parser.add_argument("--alpha", type=float, default=0.05,
-                              help="双侧 alpha，默认 0.05 / two-sided alpha")
-    power_parser.add_argument("--main-levels", type=_positive_int, default=2,
-                              help="主区水平数，默认 2 / main levels")
-    power_parser.add_argument("--sub-levels", type=_positive_int, default=3,
-                              help="副区水平数，默认 3 / sub levels")
-    power_parser.add_argument("--sims", type=_positive_int, default=500,
-                              help="模拟次数，默认 500 / simulations")
-    power_parser.add_argument("--seed", type=_seed, default=DEFAULT_SEED,
-                              help=f"模拟种子，默认 {DEFAULT_SEED} / simulation seed")
-    power_parser.add_argument("--no-recommend", action="store_true",
-                              help="跳过区组数搜索 / skip block search")
-    power_parser.add_argument("-o", "--output", type=Path, default=None,
-                              help="同时写出 JSON / also write JSON")
+    power_parser.add_argument(
+        "--blocks", type=_positive_int, default=4, help="区组数，默认 4 / blocks"
+    )
+    power_parser.add_argument(
+        "--effect",
+        type=float,
+        default=0.30,
+        help="Cohen's f（误差 SD=1），默认 0.30 / standardized effect",
+    )
+    power_parser.add_argument(
+        "--icc", type=float, default=0.45, help="主区误差方差占比，默认 0.45 / ICC"
+    )
+    power_parser.add_argument(
+        "--alpha", type=float, default=0.05, help="双侧 alpha，默认 0.05 / two-sided alpha"
+    )
+    power_parser.add_argument(
+        "--main-levels", type=_positive_int, default=2, help="主区水平数，默认 2 / main levels"
+    )
+    power_parser.add_argument(
+        "--sub-levels", type=_positive_int, default=3, help="副区水平数，默认 3 / sub levels"
+    )
+    power_parser.add_argument(
+        "--sims", type=_positive_int, default=500, help="模拟次数，默认 500 / simulations"
+    )
+    power_parser.add_argument(
+        "--seed",
+        type=_seed,
+        default=DEFAULT_SEED,
+        help=f"模拟种子，默认 {DEFAULT_SEED} / simulation seed",
+    )
+    power_parser.add_argument(
+        "--no-recommend", action="store_true", help="跳过区组数搜索 / skip block search"
+    )
+    power_parser.add_argument(
+        "-o", "--output", type=Path, default=None, help="同时写出 JSON / also write JSON"
+    )
 
     model_parser = subparsers.add_parser(
         "model", help="输出 statsmodels 与 R 公式 / model formulas"
     )
     model_parser.add_argument("design", type=Path, help="YAML 配置文件 / config file")
-    model_parser.add_argument("-o", "--output", type=Path, default=None,
-                              help="写入文件而不是标准输出 / write a file")
+    model_parser.add_argument(
+        "-o", "--output", type=Path, default=None, help="写入文件而不是标准输出 / write a file"
+    )
 
     methods_parser = subparsers.add_parser(
         "methods", help="生成中文方法段草稿 / draft a Chinese methods paragraph"
     )
     methods_parser.add_argument("design", type=Path, help="YAML 配置文件 / config file")
-    methods_parser.add_argument("-o", "--output", type=Path, default=None,
-                                help="写入文件而不是标准输出 / write a file")
+    methods_parser.add_argument(
+        "-o", "--output", type=Path, default=None, help="写入文件而不是标准输出 / write a file"
+    )
 
     return parser
 
@@ -161,9 +190,7 @@ def _run_validate(args: argparse.Namespace) -> int:
             f"{len(report.warnings)} 个警告 (errors, warnings)"
         )
         return 1
-    print(
-        f"\n通过 / passed: {len(report.warnings)} 个警告 (warnings)"
-    )
+    print(f"\n通过 / passed: {len(report.warnings)} 个警告 (warnings)")
     assert report.config is not None
     config = report.config
     print(

@@ -143,8 +143,9 @@ def allocation_digest(assignments: Iterable[PlotAssignment]) -> str:
 def _ensure_output_dir(output_dir: Path, force: bool) -> None:
     if output_dir.exists():
         if not output_dir.is_dir():
-            raise OutputError("输出路径已存在且不是目录 (output path is not a directory)",
-                              path=output_dir)
+            raise OutputError(
+                "输出路径已存在且不是目录 (output path is not a directory)", path=output_dir
+            )
         if any(output_dir.iterdir()) and not force:
             raise OutputError(
                 "输出目录非空；加 --force 覆盖 (output directory not empty; use --force)",
@@ -162,8 +163,9 @@ def _write_allocation(path: Path, assignments: list[PlotAssignment]) -> None:
             writer.writerow(assignment.as_csv_row())
 
 
-def _payload(config: DesignConfig, seed: int, assignments: list[PlotAssignment],
-             digest: str, total_rows: int) -> dict[str, object]:
+def _payload(
+    config: DesignConfig, seed: int, assignments: list[PlotAssignment], digest: str, total_rows: int
+) -> dict[str, object]:
     layout = config.layout
     return {
         "schema_version": SCHEMA_VERSION,
@@ -174,13 +176,11 @@ def _payload(config: DesignConfig, seed: int, assignments: list[PlotAssignment],
         "statistical_unit": "plot",
         "main_plot": {
             "name": config.main_plot_name,
-            "levels": [{"code": level.code, "label": level.label}
-                       for level in config.main_levels],
+            "levels": [{"code": level.code, "label": level.label} for level in config.main_levels],
         },
         "sub_plot": {
             "name": config.sub_plot_name,
-            "levels": [{"code": level.code, "label": level.label}
-                       for level in config.sub_levels],
+            "levels": [{"code": level.code, "label": level.label} for level in config.sub_levels],
         },
         "layout": {
             "plot_length_m": layout.plot_length_m,
@@ -192,8 +192,9 @@ def _payload(config: DesignConfig, seed: int, assignments: list[PlotAssignment],
             "vine_spacing_m": layout.vine_spacing_m,
             "plot_area_m2": round(layout.plot_area_m2, 3),
             "vines_per_plot": layout.vines_per_plot,
-            "field_length_m": round(layout.vines_per_row * config.plots_per_block
-                                    * layout.vine_spacing_m, 2),
+            "field_length_m": round(
+                layout.vines_per_row * config.plots_per_block * layout.vine_spacing_m, 2
+            ),
             "field_width_m": round(total_rows * layout.row_spacing_m, 2),
             "total_rows": total_rows,
         },
@@ -203,7 +204,7 @@ def _payload(config: DesignConfig, seed: int, assignments: list[PlotAssignment],
         },
         "randomization": {
             "procedure": "Fully randomize main plots within each block, then sub plots "
-                         "within each main plot; blocks stay complete.",
+            "within each main plot; blocks stay complete.",
             "rng": "Python random.Random (Mersenne Twister), single stream",
             "reproducible_with_seed": True,
         },
@@ -237,8 +238,11 @@ def write_design(
     design_path = output_dir / "design.json"
     _write_allocation(allocation_path, assignments)
     design_path.write_text(
-        json.dumps(_payload(config, chosen_seed, assignments, digest, total_rows),
-                   ensure_ascii=False, indent=2)
+        json.dumps(
+            _payload(config, chosen_seed, assignments, digest, total_rows),
+            ensure_ascii=False,
+            indent=2,
+        )
         + "\n",
         encoding="utf-8",
     )
@@ -251,7 +255,8 @@ def write_design(
         files=tuple(files),
         digest=digest,
         total_rows=total_rows,
-        field_length_m=config.layout.vines_per_row * config.plots_per_block
+        field_length_m=config.layout.vines_per_row
+        * config.plots_per_block
         * config.layout.vine_spacing_m,
         field_width_m=total_rows * config.layout.row_spacing_m,
         plots=len(assignments),

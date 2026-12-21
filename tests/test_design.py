@@ -36,7 +36,9 @@ def test_main_levels_appear_once_per_block(config) -> None:
     plots = randomize(config, 3)
     for block in range(1, config.blocks + 1):
         codes = [plot.main_code for plot in plots if plot.block == block]
-        assert Counter(codes) == {level.code: len(config.sub_levels) for level in config.main_levels}
+        assert Counter(codes) == {
+            level.code: len(config.sub_levels) for level in config.main_levels
+        }
 
 
 def test_plot_ids_are_unique(config) -> None:

@@ -17,9 +17,7 @@ def build_model_text(config: DesignConfig) -> str:
     main_df = len(config.main_levels) - 1
     block_df = (config.blocks - 1) * main_df
     # Standard split-plot residual df: a * (r - 1) * (s - 1).
-    residual_df = len(config.main_levels) * (
-        (config.blocks - 1) * (len(config.sub_levels) - 1)
-    )
+    residual_df = len(config.main_levels) * ((config.blocks - 1) * (len(config.sub_levels) - 1))
     sub_df = len(config.sub_levels) - 1
     interaction_df = main_df * sub_df
 
@@ -78,9 +76,8 @@ def build_model_summary(config: DesignConfig) -> dict[str, object]:
         "block_main_df": (config.blocks - 1) * (len(config.main_levels) - 1),
         "sub_df": len(config.sub_levels) - 1,
         "interaction_df": (len(config.main_levels) - 1) * (len(config.sub_levels) - 1),
-        "residual_df": len(config.main_levels) * (
-            (config.blocks - 1) * (len(config.sub_levels) - 1)
-        ),
+        "residual_df": len(config.main_levels)
+        * ((config.blocks - 1) * (len(config.sub_levels) - 1)),
         "statsmodels_formula": (
             f"y ~ C(block) + C({config.main_plot_name}) + "
             f"C(block):C({config.main_plot_name}) + C({config.sub_plot_name}) + "
